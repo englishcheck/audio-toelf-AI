@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEFL Listening Audio Generator</title>
+    <style>
+        :root {
+            --dark-green: #12261a;
+            --elegant-green: #1e3f2b;
+            --accent-green: #2a593c;
+            --text-light: #e8f0eb;
+            --gold-accent: #d4af37;
+            --gold-hover: #f1c40f;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-green);
+            color: var(--text-light);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background-color: var(--elegant-green);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 700px;
+            border-top: 4px solid var(--gold-accent);
+        }
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--gold-accent);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-green);
+            padding-bottom: 10px;
+            flex-wrap: wrap; 
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            background-color: var(--accent-green);
+            color: var(--text-light);
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .tab-btn:hover {
+            background-color: #366d4b;
+        }
+        .tab-btn.active {
+            background-color: var(--gold-accent);
+            color: var(--dark-green);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .part-description {
+            font-size: 0.9em;
+            color: #a0b8aa;
+            margin-bottom: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .section {
+            margin-bottom: 20px;
+            background-color: var(--accent-green);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid transparent;
+        }
+        .section[data-type="narrator"] { border-left-color: #3498db; }
+        .section[data-type="man"] { border-left-color: #e67e22; }
+        .section[data-type="woman"] { border-left-color: #e74c3c; }
+        .section[data-type="lecturer"] { border-left-color: #9b59b6; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--gold-accent);
+        }
+        select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--elegant-green);
+            border-radius: 6px;
+            background-color: var(--text-light);
+            color: #333;
+            font-family: inherit;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        optgroup {
+            background-color: #e8f0eb;
+            color: #1e3f2b;
+            font-weight: bold;
+        }
+        textarea {
+            resize: vertical;
+            height: 60px;
+        }
+        textarea.large {
+            height: 120px;
+        }
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.15);
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .speed-control label {
+            margin-bottom: 0;
+            font-size: 0.9em;
+            min-width: 90px;
+            color: var(--text-light);
+        }
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--gold-accent);
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-play {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            background-color: var(--gold-accent);
+            color: var(--dark-green);
+        }
+        .btn-play:hover:not(:disabled) {
+            background-color: var(--gold-hover);
+        }
+        .btn-play:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .status-text {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--gold-hover);
+            font-size: 1em;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        .download-links {
+            margin-top: 20px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .download-links a {
+            color: var(--gold-accent);
+            display: block;
+            margin-bottom: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+            border: 1px dashed var(--gold-accent);
+            border-radius: 4px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .download-links a:hover {
+            background-color: rgba(212, 175, 55, 0.2);
+        }
+        .download-instructions {
+            font-size: 0.85em;
+            margin-bottom: 15px;
+            color: #a0b8aa;
+            text-align: center;
+            line-height: 1.5;
+        }
+        .warning-box {
+            color: #a0b8aa;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px dashed #a0b8aa;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .setting-box {
+            margin-top: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        .setting-box input {
+            width: 60px;
+            display: inline-block;
+            margin: 0 10px;
+            text-align: center;
+            background-color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>TOEFL Audio Generator</h2>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('partA')">Part A (1/1)</button>
+        <button class="tab-btn" onclick="openTab('partABulk')">Part A (Bulk 30)</button>
+        <button class="tab-btn" onclick="openTab('partB')">Part B</button>
+        <button class="tab-btn" onclick="openTab('partBBulk')">Part B (Bulk)</button>
+        <button class="tab-btn" onclick="openTab('partC')">Part C</button>
+    </div>
+
+    <div id="partA" class="tab-content active">
+        <div class="part-description">Part A: Short Dialogues (Percakapan pendek antara 2 orang diikuti 1 pertanyaan)</div>
+        
+        <div class="section" data-label="Speaker 1 (Man)" data-type="man" data-delay="500">
+            <label>Speaker 1</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)">
+                    <option value="gt|en-US">US English (Aksen Amerika)</option>
+                    <option value="gt|en-GB">UK English (Aksen British)</option>
+                    <option value="gt|en-AU">Australian English (Aksen Australia)</option>
+                </optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">Did you finish reading the chapter for biology?</textarea>
+        </div>
+
+        <div class="section" data-label="Speaker 2 (Woman)" data-type="woman" data-delay="800">
+            <label>Speaker 2</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)">
+                    <option value="gt|en-GB">UK English (Aksen British)</option>
+                    <option value="gt|en-US">US English (Aksen Amerika)</option>
+                    <option value="gt|en-AU">Australian English (Aksen Australia)</option>
+                </optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">I barely made a dent in it.</textarea>
+        </div>
+
+        <div class="section" data-label="Narrator (Part A)" data-type="narrator" data-delay="0">
+            <label>Narrator</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)">
+                    <option value="gt|en-US">US English (Aksen Amerika)</option>
+                    <option value="gt|en-GB">UK English (Aksen British)</option>
+                    <option value="gt|en-AU">Australian English (Aksen Australia)</option>
+                </optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">What does the woman mean?</textarea>
+        </div>
+
+        <div class="controls">
+            <button class="btn-play" onclick="playActiveDialogue()">▶ Play & Buat Link Download</button>
+        </div>
+    </div>
+
+    <div id="partABulk" class="tab-content">
+        <div class="part-description">Part A Massal: Masukkan hingga 30 soal. Suara diacak & otomatis ada jeda waktu!</div>
+        
+        <div class="section" style="border-left-color: #3498db; margin-bottom: 25px;">
+            <label>Narasi Awal / Directions (Opsional)</label>
+            <div class="warning-box" style="text-align: left; font-size: 0.85em;">
+                Masukkan teks petunjuk (Directions) yang akan dibacakan narator sebelum simulasi dimulai. <i>(Kosongkan jika tidak perlu)</i>
+            </div>
+            <textarea id="bulk-directions" class="text-input" style="height: 80px; font-family: monospace; font-size: 13px;" placeholder="Part A. Directions: In this part of the test, you will hear short conversations between two people. After each conversation, you will hear a question about what was said..."></textarea>
+        </div>
+
+        <div class="section" style="border-left-color: var(--gold-accent);">
+            <label>Format Teks Soal (Awalan M:, W:, N:)</label>
+            <div class="warning-box" style="text-align: left; font-size: 0.85em;">
+                <b>Contoh Format:</b><br>
+                M: Did you finish reading the chapter for biology?<br>
+                W: I barely made a dent in it.<br>
+                N: What does the woman mean?<br><br>
+                <i>(Pisahkan antar soal dengan 1 baris kosong)</i>
+            </div>
+            <textarea id="bulk-text" class="text-input" style="height: 300px; font-family: monospace; font-size: 13px;" placeholder="M: Did you finish reading...?&#10;W: I barely made a dent...&#10;N: What does the woman mean?&#10;&#10;W: Teks soal 2...&#10;M: Teks jawaban 2...&#10;N: Pertanyaan 2..."></textarea>
+        </div>
+
+        <div class="controls" style="flex-wrap: wrap;">
+            <button class="btn-play" onclick="generateBulkLinks()" style="flex: 1; min-width: 200px;">⚡ 1. Proses & Siapkan Soal</button>
+            <button id="btn-play-all" class="btn-play" onclick="playAllBulk()" style="flex: 1; min-width: 200px; background-color: #e74c3c; color: white; display: none;">▶ 2. Mulai Simulasi TOEFL</button>
+        </div>
+        
+        <div id="delay-setting" class="setting-box">
+            <label style="display: inline; color: var(--text-light); font-weight: normal;">Jeda waktu jawab antar soal:</label>
+            <input type="number" id="toefl-delay" value="12" min="5" max="30"> detik
+        </div>
+        
+        <div id="bulk-download-area" class="download-links">
+            <div class="download-instructions">
+                </div>
+            <div id="bulk-links-container"></div>
+        </div>
+    </div>
+
+    <div id="partB" class="tab-content">
+        <div class="part-description">Part B: Long Conversations (Percakapan panjang, diikuti beberapa pertanyaan)</div>
+        
+        <div class="section" data-label="Man (Turn 1)" data-type="man" data-delay="500">
+            <label>Speaker 1 (Man)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)">
+                    <option value="gt|en-US">US English (Aksen Amerika)</option>
+                    <option value="gt|en-GB">UK English (Aksen British)</option>
+                </optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">Hi, Sarah. Have you decided what topic you're going to write about for the history paper?</textarea>
+        </div>
+
+        <div class="section" data-label="Woman (Turn 1)" data-type="woman" data-delay="500">
+            <label>Speaker 2 (Woman)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)">
+                    <option value="gt|en-GB" selected>UK English (Aksen British)</option>
+                    <option value="gt|en-US">US English (Aksen Amerika)</option>
+                </optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">Not yet. I was thinking about the Industrial Revolution, but it seems too broad.</textarea>
+        </div>
+
+        <div class="section" data-label="Man (Turn 2)" data-type="man" data-delay="500">
+            <label>Speaker 1 (Man)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-US">US English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">Why don't you focus on a specific invention from that era?</textarea>
+        </div>
+
+        <div class="section" data-label="Woman (Turn 2)" data-type="woman" data-delay="800">
+            <label>Speaker 2 (Woman)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-GB">UK English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">That's a great idea! I might research the impact of the steam engine.</textarea>
+        </div>
+
+        <div class="section" data-label="Narrator Q1" data-type="narrator" data-delay="2000">
+            <label>Narrator (Question 1)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-US">US English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">What is the main topic of the conversation?</textarea>
+        </div>
+
+        <div class="section" data-label="Narrator Q2" data-type="narrator" data-delay="0">
+            <label>Narrator (Question 2)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-US">US English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">What does the man suggest the woman do?</textarea>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-play" onclick="playActiveDialogue()">▶ Play & Buat Link Download</button>
+        </div>
+    </div>
+
+    <div id="partBBulk" class="tab-content">
+        <div class="part-description">Part B Massal: Percakapan panjang (atau ceramah) diikuti beberapa pertanyaan beruntun!</div>
+        
+        <div class="section" style="border-left-color: #3498db; margin-bottom: 25px;">
+            <label>Narasi Awal / Directions (Opsional)</label>
+            <div class="warning-box" style="text-align: left; font-size: 0.85em;">
+                Masukkan teks petunjuk (Directions) yang akan dibacakan narator sebelum simulasi dimulai. <i>(Kosongkan jika tidak perlu)</i>
+            </div>
+            <textarea id="bulk-b-directions" class="text-input" style="height: 80px; font-family: monospace; font-size: 13px;" placeholder="Part B. Directions: In this part of the test, you will hear longer conversations..."></textarea>
+        </div>
+
+        <div class="section" style="border-left-color: var(--gold-accent);">
+            <label>Format Teks Soal Part B (Awalan I:, M:, W:, Q:)</label>
+            <div class="warning-box" style="text-align: left; font-size: 0.85em;">
+                <b>Keterangan Awalan:</b><br>
+                <b>I:</b> Intro (Narator membaca pengantar, misal "Questions 31 through 34...")<br>
+                <b>M:</b> Man (Pria)<br>
+                <b>W:</b> Woman (Wanita)<br>
+                <b>L:</b> Lecturer (Dosen/Penceramah untuk Part C)<br>
+                <b>Q:</b> Question (Narator membaca pertanyaan, <b>otomatis diberi nomor urut "Number X."</b>)<br><br>
+                <b>Contoh Format:</b><br>
+                I: Questions 31 through 34. Listen to a conversation between two students.<br>
+                M: Hi, Sarah. Have you decided on a topic for the history paper?<br>
+                W: Not yet. I was thinking about the Industrial Revolution.<br>
+                Q: What is the main topic of the conversation?<br>
+                Q: What does the man suggest the woman do?<br><br>
+                <i>(Pisahkan antar percakapan dengan 1 baris kosong)</i>
+            </div>
+            <textarea id="bulk-b-text" class="text-input" style="height: 300px; font-family: monospace; font-size: 13px;" placeholder="I: Questions 31 through 34...&#10;M: Hi, Sarah...&#10;W: Not yet...&#10;Q: What is the main topic...?&#10;Q: What does the man...?&#10;&#10;I: Questions 35 through 38..."></textarea>
+        </div>
+
+        <div class="controls" style="flex-wrap: wrap;">
+            <button class="btn-play" onclick="generatePartBBulkLinks()" style="flex: 1; min-width: 200px;">⚡ 1. Proses & Siapkan Soal Part B</button>
+            <button id="btn-play-all-b" class="btn-play" onclick="playAllBulkB()" style="flex: 1; min-width: 200px; background-color: #e74c3c; color: white; display: none;">▶ 2. Mulai Simulasi Part B</button>
+        </div>
+        
+        <div id="delay-setting-b" class="setting-box">
+            <label style="display: inline; color: var(--text-light); font-weight: normal;">Mulai Penomoran Soal dari:</label>
+            <input type="number" id="toefl-start-num-b" value="31" min="1" max="100" style="margin-right: 20px;">
+            <br><br>
+            <label style="display: inline; color: var(--text-light); font-weight: normal;">Jeda waktu jawab antar soal:</label>
+            <input type="number" id="toefl-delay-b" value="12" min="5" max="30"> detik
+        </div>
+        
+        <div id="bulk-b-download-area" class="download-links">
+            <div class="download-instructions">
+                <div class="warning-box" style="text-align: left; line-height: 1.6;">⚠️ <strong>Cara Merekam Simulasi Full:</strong><br>1. Buka aplikasi Perekam Suara (Voice Recorder / OBS / Audacity).<br>2. Mulai merekam layar / suara.<br>3. Klik tombol merah besar <b>▶ 2. Mulai Simulasi Part B</b> di atas. Sistem akan memutar secara otomatis beserta jeda waktunya.</div>
+            </div>
+            <div id="bulk-b-links-container"></div>
+        </div>
+    </div>
+
+    <div id="partC" class="tab-content">
+        <div class="part-description">Part C: Talks / Lectures (Satu pembicara tunggal, diikuti beberapa pertanyaan)</div>
+        
+        <div class="section" data-label="Lecturer" data-type="lecturer" data-delay="1000">
+            <label>Lecturer / Speaker</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)">
+                    <option value="gt|en-US">US English (Aksen Amerika)</option>
+                    <option value="gt|en-GB">UK English (Aksen British)</option>
+                    <option value="gt|en-AU">Australian English (Aksen Australia)</option>
+                </optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input large">Today, we're going to discuss the migration patterns of monarch butterflies. Unlike most other insects in temperate climates, monarch butterflies cannot survive a long, cold winter. Therefore, they travel thousands of miles south to Mexico and Southern California every autumn.</textarea>
+        </div>
+
+        <div class="section" data-label="Narrator Q1" data-type="narrator" data-delay="2000">
+            <label>Narrator (Question 1)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-US">US English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">What is the main topic of the lecture?</textarea>
+        </div>
+
+        <div class="section" data-label="Narrator Q2" data-type="narrator" data-delay="2000">
+            <label>Narrator (Question 2)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-US">US English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input">Why do monarch butterflies migrate?</textarea>
+        </div>
+        
+        <div class="section" data-label="Narrator Q3" data-type="narrator" data-delay="0">
+            <label>Narrator (Question 3)</label>
+            <select class="voice-select">
+                <optgroup label="Standar (Bisa Didownload)"><option value="gt|en-US">US English</option></optgroup>
+            </select>
+            <div class="speed-control">
+                <label>Speed: <span class="speed-val">0.9</span>x</label>
+                <input type="range" class="speed-slider" min="0.5" max="1.5" step="0.1" value="0.9">
+            </div>
+            <textarea class="text-input"></textarea>
+        </div>
+
+        <div class="controls">
+            <button class="btn-play" onclick="playActiveDialogue()">▶ Play & Buat Link Download</button>
+        </div>
+    </div>
+
+    <div id="status-message" class="status-text"></div>
+
+    <div id="download-area" class="download-links">
+        <div class="download-instructions">
+            <strong>Cara Menyimpan Audio (Khusus Suara Standar):</strong><br>
+            Klik kanan pada link di bawah, lalu pilih <br><em>"Save link as..."</em> atau <em>"Simpan tautan sebagai..."</em>
+        </div>
+        <div id="links-container"></div>
+    </div>
+</div>
+
+<script>
+    let webVoices = [];
+    let windowBulkAudioQueue = []; 
+    let isAutoPlaying = false; 
+    let windowBulkDirections = ""; 
+
+    // Variabel khusus Part B Bulk
+    let windowBulkBAudioQueue = [];
+    let isAutoPlayingB = false;
+    let windowBulkBDirections = "";
+    let startQuestionNumB = 31;
+
+    const edgeVoices = {
+        narrator: ['Guy'],
+        man: ['William', 'Ryan'],
+        woman: ['Aria', 'Jenny', 'Libby', 'Sonia', 'Natasha']
+    };
+
+    function openTab(tabId) {
+        isAutoPlaying = false;
+        isAutoPlayingB = false;
+        window.speechSynthesis.cancel();
+        
+        const playAllBtn = document.getElementById('btn-play-all');
+        if(playAllBtn) {
+            playAllBtn.innerHTML = '▶ 2. Mulai Simulasi TOEFL';
+            playAllBtn.style.backgroundColor = '#e74c3c';
+        }
+
+        const playAllBtnB = document.getElementById('btn-play-all-b');
+        if(playAllBtnB) {
+            playAllBtnB.innerHTML = '▶ 2. Mulai Simulasi Part B';
+            playAllBtnB.style.backgroundColor = '#e74c3c';
+        }
+
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+
+        document.getElementById('download-area').style.display = 'none';
+        document.getElementById('links-container').innerHTML = '';
+        
+        if(document.getElementById('bulk-download-area')) {
+            document.getElementById('bulk-download-area').style.display = 'none';
+            document.getElementById('bulk-links-container').innerHTML = '';
+            document.getElementById('btn-play-all').style.display = 'none';
+            document.getElementById('delay-setting').style.display = 'none';
+        }
+
+        if(document.getElementById('bulk-b-download-area')) {
+            document.getElementById('bulk-b-download-area').style.display = 'none';
+            document.getElementById('bulk-b-links-container').innerHTML = '';
+            document.getElementById('btn-play-all-b').style.display = 'none';
+            document.getElementById('delay-setting-b').style.display = 'none';
+        }
+
+        document.getElementById('status-message').textContent = '';
+    }
+
+    function populateVoices() {
+        webVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+        
+        const selects = document.querySelectorAll('.voice-select');
+        selects.forEach(select => {
+            let optgroup = select.querySelector('.dynamic-voices');
+            if (optgroup) optgroup.remove();
+
+            if (webVoices.length > 0) {
+                optgroup = document.createElement('optgroup');
+                optgroup.className = 'dynamic-voices';
+                optgroup.label = "Suara Kualitas Tinggi Edge (Hanya Play)";
+
+                webVoices.forEach(voice => {
+                    const option = document.createElement('option');
+                    option.value = `ws|${voice.name}`;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    optgroup.appendChild(option);
+                });
+
+                select.appendChild(optgroup);
+            }
+        });
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('speed-slider')) {
+            const display = e.target.previousElementSibling.querySelector('.speed-val');
+            if (display) display.textContent = e.target.value;
+        }
+    });
+
+    function showStatus(message) {
+        document.getElementById('status-message').textContent = message;
+    }
+
+    function getApiUrl(text, accent) {
+        return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${accent}&q=${encodeURIComponent(text.trim())}`;
+    }
+
+    async function playActiveDialogue() {
+        const activeTab = document.querySelector('.tab-content.active');
+        const playBtn = activeTab.querySelector('.btn-play');
+        if(playBtn) playBtn.disabled = true;
+        
+        showStatus("Sedang menyiapkan audio...");
+        document.getElementById('download-area').style.display = 'none';
+        document.getElementById('links-container').innerHTML = '';
+        window.speechSynthesis.cancel();
+
+        const activeSections = activeTab.querySelectorAll('.section');
+
+        for (let section of activeSections) {
+            const textInput = section.querySelector('.text-input');
+            if(!textInput) continue;
+
+            const text = textInput.value;
+            const voiceVal = section.querySelector('.voice-select').value;
+            const speed = parseFloat(section.querySelector('.speed-slider').value);
+            const label = section.getAttribute('data-label');
+            const delay = parseInt(section.getAttribute('data-delay') || 0);
+
+            if (text.trim() === '') continue;
+
+            showStatus(`Memutar: ${label}...`);
+
+            if (voiceVal.startsWith('gt|')) {
+                const accent = voiceVal.split('|')[1];
+                const url = getApiUrl(text, accent);
+                await new Promise((resolve) => {
+                    const audio = new Audio(url);
+                    audio.playbackRate = speed;
+                    audio.onended = resolve;
+                    audio.onerror = resolve;
+                    audio.play().catch(e => resolve());
+                });
+            } 
+            else if (voiceVal.startsWith('ws|')) {
+                const voiceName = voiceVal.split('|')[1];
+                await new Promise((resolve) => {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    const selectedVoice = webVoices.find(v => v.name === voiceName);
+                    if (selectedVoice) utterance.voice = selectedVoice;
+                    utterance.rate = speed;
+                    utterance.onend = resolve;
+                    utterance.onerror = resolve;
+                    window.speechSynthesis.speak(utterance);
+                });
+            }
+            if (delay > 0) await new Promise(r => setTimeout(r, delay));
+        }
+
+        if(playBtn) playBtn.disabled = false;
+        showStatus("Selesai! Silakan cek hasil di bawah.");
+        generateDownloadLinks();
+        setTimeout(() => showStatus(""), 4000);
+    }
+
+    function generateDownloadLinks() {
+        const downloadArea = document.getElementById('download-area');
+        const linksContainer = document.getElementById('links-container');
+        const activeSections = document.querySelectorAll('.tab-content.active .section');
+        let showArea = false;
+
+        activeSections.forEach(section => {
+            const textInput = section.querySelector('.text-input');
+            if(!textInput) return;
+            const text = textInput.value;
+            const voiceVal = section.querySelector('.voice-select').value;
+            const label = section.getAttribute('data-label');
+            
+            if (text.trim() !== '') {
+                showArea = true;
+                if (voiceVal.startsWith('gt|')) {
+                    const accent = voiceVal.split('|')[1];
+                    const url = getApiUrl(text, accent);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = "_blank";
+                    a.textContent = `⬇ Download Audio - ${label}`;
+                    linksContainer.appendChild(a);
+                } 
+                else if (voiceVal.startsWith('ws|')) {
+                    const div = document.createElement('div');
+                    div.className = 'warning-box';
+                    div.innerHTML = `⚠️ <b>${label}</b> menggunakan Suara Edge. Untuk menyimpan suaranya, rekam menggunakan ekstensi Chrome.`;
+                    linksContainer.appendChild(div);
+                }
+            }
+        });
+        if (showArea) downloadArea.style.display = 'block';
+    }
+
+    function getRandomEdgeVoice(type) {
+        const names = edgeVoices[type];
+        const available = webVoices.filter(v => names.some(n => v.name.includes(n)));
+        if (available.length > 0) {
+            const randomIndex = Math.floor(Math.random() * available.length);
+            return available[randomIndex]; 
+        }
+        return webVoices.find(v => v.lang.startsWith('en-US')) || webVoices[0];
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function speakText(text, voiceObj, speed = 0.9) {
+        return new Promise((resolve) => {
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (voiceObj) utterance.voice = voiceObj;
+            utterance.rate = speed;
+            utterance.onend = () => resolve();
+            utterance.onerror = () => resolve();
+            window.speechSynthesis.speak(utterance);
+        });
+    }
+
+    // --- FUNGSI GENERATE UNTUK BULK/MASSAL MICROSOFT (PART A) ---
+    function generateBulkLinks() {
+        const bulkText = document.getElementById('bulk-text').value.trim();
+        windowBulkDirections = document.getElementById('bulk-directions').value.trim();
+        
+        const linksContainer = document.getElementById('bulk-links-container');
+        const downloadArea = document.getElementById('bulk-download-area');
+        
+        linksContainer.innerHTML = ''; 
+        windowBulkAudioQueue = []; 
+        window.speechSynthesis.cancel(); 
+        isAutoPlaying = false;
+        
+        if (!bulkText) {
+            alert("Silakan masukkan teks soal terlebih dahulu!");
+            return;
+        }
+
+        const questions = bulkText.split(/\n\s*\n/);
+        
+        questions.forEach((qText, index) => {
+            const lines = qText.split('\n');
+            const questionData = []; 
+            
+            const currentMaleVoice = getRandomEdgeVoice('man');
+            const currentFemaleVoice = getRandomEdgeVoice('woman');
+            const currentNarratorVoice = getRandomEdgeVoice('narrator');
+
+            const qDiv = document.createElement('div');
+            qDiv.style.marginBottom = "20px";
+            qDiv.style.padding = "15px";
+            qDiv.style.background = "rgba(0,0,0,0.3)";
+            qDiv.style.borderRadius = "8px";
+            qDiv.style.borderLeft = "4px solid var(--gold-accent)";
+            
+            const headerFlex = document.createElement('div');
+            headerFlex.style.display = "flex";
+            headerFlex.style.justifyContent = "space-between";
+            headerFlex.style.alignItems = "center";
+            headerFlex.style.marginBottom = "10px";
+
+            const title = document.createElement('h4');
+            title.textContent = `Soal ${index + 1}`;
+            title.style.margin = "0";
+            title.style.color = "var(--gold-accent)";
+            
+            const playBtn = document.createElement('button');
+            playBtn.textContent = `▶ Play Soal Ini Saja`;
+            playBtn.style.padding = "6px 12px";
+            playBtn.style.backgroundColor = "var(--accent-green)";
+            playBtn.style.color = "white";
+            playBtn.style.border = "none";
+            playBtn.style.borderRadius = "4px";
+            playBtn.style.cursor = "pointer";
+            playBtn.style.fontSize = "0.85em";
+
+            headerFlex.appendChild(title);
+            headerFlex.appendChild(playBtn);
+            qDiv.appendChild(headerFlex);
+
+            const textPreview = document.createElement('div');
+            textPreview.style.fontSize = "0.9em";
+            textPreview.style.color = "#ccc";
+
+            lines.forEach(line => {
+                if (line.trim() === '') return;
+                
+                const colonIndex = line.indexOf(':');
+                if (colonIndex === -1) return; 
+
+                const prefix = line.substring(0, colonIndex).trim().toLowerCase();
+                const cleanText = line.substring(colonIndex + 1).trim();
+                
+                let voiceToUse = null;
+                let speakerName = "";
+                
+                if (prefix === 'man' || prefix === 'm' || prefix === 'pria') {
+                    voiceToUse = currentMaleVoice;
+                    speakerName = "Man";
+                } else if (prefix === 'woman' || prefix === 'w' || prefix === 'wanita') {
+                    voiceToUse = currentFemaleVoice;
+                    speakerName = "Woman";
+                } else if (prefix === 'narrator' || prefix === 'n' || prefix === 'narator') {
+                    voiceToUse = currentNarratorVoice;
+                    speakerName = "Narrator";
+                } else { return; }
+
+                questionData.push({ text: cleanText, voice: voiceToUse });
+
+                const p = document.createElement('div');
+                const voiceNameStr = voiceToUse ? voiceToUse.name.replace('Microsoft ', '').replace(' Online (Natural) - English', '').replace(' (Natural) - English', '') : 'Default';
+                
+                p.innerHTML = `<strong>${speakerName}</strong> <span style="font-size:0.8em; color:var(--gold-accent);">(${voiceNameStr})</span>: ${cleanText}`;
+                p.style.marginBottom = "5px";
+                textPreview.appendChild(p);
+            });
+
+            windowBulkAudioQueue.push({
+                narratorVoice: currentNarratorVoice,
+                lines: questionData
+            });
+
+            playBtn.onclick = async () => {
+                if(isAutoPlaying) {
+                    alert("Harap Stop Simulasi TOEFL terlebih dahulu jika ingin memutar manual.");
+                    return;
+                }
+                playBtn.textContent = "⏳ Memutar...";
+                playBtn.disabled = true;
+                window.speechSynthesis.cancel(); 
+
+                await speakText(`Number ${index + 1}.`, currentNarratorVoice, 0.95);
+                await sleep(800);
+
+                for (let i = 0; i < questionData.length; i++) {
+                    await speakText(questionData[i].text, questionData[i].voice, 0.95);
+                    if (i < questionData.length - 1) {
+                        await sleep(600);
+                    }
+                }
+                
+                playBtn.textContent = `▶ Play Soal Ini Saja`;
+                playBtn.disabled = false;
+            };
+
+            qDiv.appendChild(textPreview);
+            linksContainer.appendChild(qDiv);
+        });
+
+        document.getElementById('btn-play-all').style.display = 'inline-block';
+        document.getElementById('delay-setting').style.display = 'block';
+
+        downloadArea.style.display = 'block';
+        showStatus(`Berhasil menyiapkan ${questions.length} soal!`);
+    }
+
+    async function playAllBulk() {
+        const playAllBtn = document.getElementById('btn-play-all');
+        
+        if(isAutoPlaying) {
+            isAutoPlaying = false;
+            window.speechSynthesis.cancel();
+            playAllBtn.innerHTML = '▶ 2. Mulai Simulasi TOEFL';
+            playAllBtn.style.backgroundColor = '#e74c3c';
+            showStatus("Simulasi dihentikan.");
+            return;
+        }
+
+        if(windowBulkAudioQueue.length === 0) return;
+
+        isAutoPlaying = true;
+        playAllBtn.innerHTML = '⏹ Stop Simulasi';
+        playAllBtn.style.backgroundColor = '#c0392b';
+        
+        const delaySeconds = parseInt(document.getElementById('toefl-delay').value) || 12;
+
+        if (windowBulkDirections && isAutoPlaying) {
+            showStatus("Memutar Narasi Awal / Directions...");
+            const directionsVoice = getRandomEdgeVoice('narrator');
+            await speakText(windowBulkDirections, directionsVoice, 0.95);
+            
+            if(isAutoPlaying) await sleep(2000); 
+        }
+
+        for(let i = 0; i < windowBulkAudioQueue.length; i++) {
+            if(!isAutoPlaying) break; 
+            
+            const q = windowBulkAudioQueue[i];
+            showStatus(`Memutar Soal ${i + 1} dari ${windowBulkAudioQueue.length}...`);
+
+            await speakText(`Number ${i + 1}.`, q.narratorVoice, 0.95);
+            await sleep(800);
+
+            for(let j = 0; j < q.lines.length; j++) {
+                if(!isAutoPlaying) break;
+                await speakText(q.lines[j].text, q.lines[j].voice, 0.95);
+                if(j < q.lines.length - 1) await sleep(600); 
+            }
+
+            if(i < windowBulkAudioQueue.length - 1 && isAutoPlaying) {
+                for(let d = delaySeconds; d > 0; d--) {
+                    if(!isAutoPlaying) break;
+                    showStatus(`Jeda waktu jawab soal ${i + 1}... (${d} detik)`);
+                    await sleep(1000); 
+                }
+            }
+        }
+
+        if(isAutoPlaying) {
+            showStatus("Simulasi selesai!");
+            isAutoPlaying = false;
+            playAllBtn.innerHTML = '▶ 2. Mulai Simulasi TOEFL';
+            playAllBtn.style.backgroundColor = '#e74c3c';
+        }
+    }
+
+    // --- FUNGSI BARU: GENERATE UNTUK PART B BULK ---
+    function generatePartBBulkLinks() {
+        const bulkText = document.getElementById('bulk-b-text').value.trim();
+        windowBulkBDirections = document.getElementById('bulk-b-directions').value.trim();
+        startQuestionNumB = parseInt(document.getElementById('toefl-start-num-b').value) || 31;
+
+        const linksContainer = document.getElementById('bulk-b-links-container');
+        const downloadArea = document.getElementById('bulk-b-download-area');
+
+        linksContainer.innerHTML = '';
+        windowBulkBAudioQueue = [];
+        window.speechSynthesis.cancel();
+        isAutoPlayingB = false;
+
+        if (!bulkText) {
+            alert("Silakan masukkan teks Part B terlebih dahulu!");
+            return;
+        }
+
+        const blocks = bulkText.split(/\n\s*\n/);
+        let globalQuestionCounter = startQuestionNumB;
+
+        blocks.forEach((blockText, blockIndex) => {
+            const lines = blockText.split('\n');
+            const blockData = [];
+            let currentBlockQuestions = [];
+
+            const currentMaleVoice = getRandomEdgeVoice('man');
+            const currentFemaleVoice = getRandomEdgeVoice('woman');
+            const currentNarratorVoice = getRandomEdgeVoice('narrator');
+
+            const qDiv = document.createElement('div');
+            qDiv.style.marginBottom = "20px";
+            qDiv.style.padding = "15px";
+            qDiv.style.background = "rgba(0,0,0,0.3)";
+            qDiv.style.borderRadius = "8px";
+            qDiv.style.borderLeft = "4px solid var(--gold-accent)";
+
+            const headerFlex = document.createElement('div');
+            headerFlex.style.display = "flex";
+            headerFlex.style.justifyContent = "space-between";
+            headerFlex.style.alignItems = "center";
+            headerFlex.style.marginBottom = "10px";
+
+            const title = document.createElement('h4');
+            title.textContent = `Percakapan / Audio ${blockIndex + 1}`;
+            title.style.margin = "0";
+            title.style.color = "var(--gold-accent)";
+
+            const playBtn = document.createElement('button');
+            playBtn.textContent = `▶ Play Percakapan Ini`;
+            playBtn.style.padding = "6px 12px";
+            playBtn.style.backgroundColor = "var(--accent-green)";
+            playBtn.style.color = "white";
+            playBtn.style.border = "none";
+            playBtn.style.borderRadius = "4px";
+            playBtn.style.cursor = "pointer";
+            playBtn.style.fontSize = "0.85em";
+
+            headerFlex.appendChild(title);
+            headerFlex.appendChild(playBtn);
+            qDiv.appendChild(headerFlex);
+
+            const textPreview = document.createElement('div');
+            textPreview.style.fontSize = "0.9em";
+            textPreview.style.color = "#ccc";
+
+            lines.forEach(line => {
+                if (line.trim() === '') return;
+                const colonIndex = line.indexOf(':');
+                if (colonIndex === -1) return;
+
+                const prefix = line.substring(0, colonIndex).trim().toLowerCase();
+                const cleanText = line.substring(colonIndex + 1).trim();
+
+                let voiceToUse = null;
+                let speakerName = "";
+                let type = "dialogue";
+
+                if (prefix === 'i' || prefix === 'intro') {
+                    voiceToUse = currentNarratorVoice;
+                    speakerName = "Intro";
+                    type = "intro";
+                } else if (prefix === 'm' || prefix === 'man' || prefix === 'pria') {
+                    voiceToUse = currentMaleVoice;
+                    speakerName = "Man";
+                    type = "dialogue";
+                } else if (prefix === 'w' || prefix === 'woman' || prefix === 'wanita') {
+                    voiceToUse = currentFemaleVoice;
+                    speakerName = "Woman";
+                    type = "dialogue";
+                } else if (prefix === 'l' || prefix === 'lecturer' || prefix === 'dosen') {
+                    voiceToUse = Math.random() > 0.5 ? currentMaleVoice : currentFemaleVoice;
+                    speakerName = "Lecturer";
+                    type = "dialogue";
+                } else if (prefix === 'q' || prefix === 'question' || prefix === 'pertanyaan') {
+                    voiceToUse = currentNarratorVoice;
+                    speakerName = `Question ${globalQuestionCounter}`;
+                    type = "question";
+                    currentBlockQuestions.push({ text: cleanText, voice: voiceToUse, qNum: globalQuestionCounter });
+                    globalQuestionCounter++;
+                } else { return; }
+
+                if (type !== "question") {
+                    blockData.push({ text: cleanText, voice: voiceToUse, type: type });
+                }
+
+                const p = document.createElement('div');
+                const voiceNameStr = voiceToUse ? voiceToUse.name.replace('Microsoft ', '').replace(' Online (Natural) - English', '').replace(' (Natural) - English', '') : 'Default';
+
+                if (type === "question") {
+                    p.innerHTML = `<strong style="color:#e74c3c;">${speakerName}</strong> <span style="font-size:0.8em; color:var(--gold-accent);">(${voiceNameStr})</span>: ${cleanText}`;
+                } else if (type === "intro") {
+                    p.innerHTML = `<strong style="color:#3498db;">${speakerName}</strong> <span style="font-size:0.8em; color:var(--gold-accent);">(${voiceNameStr})</span>: ${cleanText}`;
+                } else {
+                    p.innerHTML = `<strong>${speakerName}</strong> <span style="font-size:0.8em; color:var(--gold-accent);">(${voiceNameStr})</span>: ${cleanText}`;
+                }
+                p.style.marginBottom = "5px";
+                textPreview.appendChild(p);
+            });
+
+            windowBulkBAudioQueue.push({
+                narratorVoice: currentNarratorVoice,
+                dialogues: blockData,
+                questions: currentBlockQuestions
+            });
+
+            playBtn.onclick = async () => {
+                if(isAutoPlayingB) {
+                    alert("Harap Stop Simulasi terlebih dahulu.");
+                    return;
+                }
+                playBtn.textContent = "⏳ Memutar...";
+                playBtn.disabled = true;
+                window.speechSynthesis.cancel();
+
+                // Putar intro/dialogue
+                for (let i = 0; i < blockData.length; i++) {
+                    await speakText(blockData[i].text, blockData[i].voice, 0.95);
+                    await sleep(600);
+                }
+
+                // Putar pertanyaan
+                for (let i = 0; i < currentBlockQuestions.length; i++) {
+                    let q = currentBlockQuestions[i];
+                    await speakText(`Number ${q.qNum}.`, q.voice, 0.95);
+                    await sleep(800);
+                    await speakText(q.text, q.voice, 0.95);
+                    if (i < currentBlockQuestions.length - 1) await sleep(2000); 
+                }
+
+                playBtn.textContent = `▶ Play Percakapan Ini`;
+                playBtn.disabled = false;
+            };
+
+            qDiv.appendChild(textPreview);
+            linksContainer.appendChild(qDiv);
+        });
+
+        document.getElementById('btn-play-all-b').style.display = 'inline-block';
+        document.getElementById('delay-setting-b').style.display = 'block';
+        downloadArea.style.display = 'block';
+        showStatus(`Berhasil menyiapkan ${blocks.length} blok percakapan!`);
+    }
+
+    async function playAllBulkB() {
+        const playAllBtn = document.getElementById('btn-play-all-b');
+
+        if(isAutoPlayingB) {
+            isAutoPlayingB = false;
+            window.speechSynthesis.cancel();
+            playAllBtn.innerHTML = '▶ 2. Mulai Simulasi Part B';
+            playAllBtn.style.backgroundColor = '#e74c3c';
+            showStatus("Simulasi dihentikan.");
+            return;
+        }
+
+        if(windowBulkBAudioQueue.length === 0) return;
+
+        isAutoPlayingB = true;
+        playAllBtn.innerHTML = '⏹ Stop Simulasi';
+        playAllBtn.style.backgroundColor = '#c0392b';
+
+        const delaySeconds = parseInt(document.getElementById('toefl-delay-b').value) || 12;
+
+        if (windowBulkBDirections && isAutoPlayingB) {
+            showStatus("Memutar Narasi Awal / Directions...");
+            const directionsVoice = getRandomEdgeVoice('narrator');
+            await speakText(windowBulkBDirections, directionsVoice, 0.95);
+            if(isAutoPlayingB) await sleep(2000);
+        }
+
+        for(let i = 0; i < windowBulkBAudioQueue.length; i++) {
+            if(!isAutoPlayingB) break;
+            const block = windowBulkBAudioQueue[i];
+            showStatus(`Memutar Percakapan ${i + 1}...`);
+
+            // 1. Play Intro & Dialogues
+            for(let j = 0; j < block.dialogues.length; j++) {
+                if(!isAutoPlayingB) break;
+                await speakText(block.dialogues[j].text, block.dialogues[j].voice, 0.95);
+                await sleep(600);
+            }
+
+            // 2. Play Questions with delay
+            for(let k = 0; k < block.questions.length; k++) {
+                if(!isAutoPlayingB) break;
+                let q = block.questions[k];
+                showStatus(`Membaca Pertanyaan Nomor ${q.qNum}...`);
+
+                await speakText(`Number ${q.qNum}.`, q.voice, 0.95);
+                await sleep(800);
+                await speakText(q.text, q.voice, 0.95);
+
+                // Delay
+                for(let d = delaySeconds; d > 0; d--) {
+                    if(!isAutoPlayingB) break;
+                    showStatus(`Jeda waktu jawab soal ${q.qNum}... (${d} detik)`);
+                    await sleep(1000);
+                }
+            }
+        }
+
+        if(isAutoPlayingB) {
+            showStatus("Simulasi selesai!");
+            isAutoPlayingB = false;
+            playAllBtn.innerHTML = '▶ 2. Mulai Simulasi Part B';
+            playAllBtn.style.backgroundColor = '#e74c3c';
+        }
+    }
+</script>
+
+</body>
+</html>
